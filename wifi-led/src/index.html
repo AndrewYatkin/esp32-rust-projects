@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LED Control</title>
+    <title>Servo Control</title>
     <style>
         body {
             display: flex;
@@ -12,14 +12,12 @@
             height: 100vh;
             margin: 0;
             font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #000000, #434343);
+            background: #1a1a1a;
             color: white;
         }
-
         .button-container {
             text-align: center;
         }
-
         button {
             display: block;
             width: 200px;
@@ -29,55 +27,30 @@
             border-radius: 5px;
             font-size: 18px;
             cursor: pointer;
-            transition: background-color 0.3s, box-shadow 0.3s, transform 0.2s;
-            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
         }
-
         button:active {
             transform: scale(0.95);
-            box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .btn-on {
-            background: linear-gradient(95deg, #99C2c8, #1f8037);
-            color: white;
-            box-shadow: 0px 4px 6px rgba(31, 64, 55, 0.4);
-        }
-
-        .btn-on:hover {
-            background: linear-gradient(145deg, #162d26, #81e6b9);
-            box-shadow: 0px 6px 8px rgba(22, 45, 38, 0.5);
-        }
-
-        .btn-off {
-            background: linear-gradient(45deg, #ff9966, #ff5e62);
-            color: white;
-            box-shadow: 0px 4px 6px rgba(255, 99, 102, 0.4);
-        }
-
-        .btn-off:hover {
-            background: linear-gradient(45deg, #e68957, #e45254);
-            box-shadow: 0px 6px 8px rgba(230, 137, 87, 0.5);
         }
     </style>
 </head>
 <body>
-    <div class="button-container">
-        <button class="btn-on" onclick="sendRequest(true)">Turn on LED</button>
-        <button class="btn-off" onclick="sendRequest(false)">Turn off LED</button>
-    </div>
+<div class="button-container">
+    <button onclick="sendRequest(0)" style="background: #4CAF50; color: white;">0 degrees</button>
+    <button onclick="sendRequest(90)" style="background: #FF9800; color: white;">90 degrees</button>
+    <button onclick="sendRequest(180)" style="background: #f44336; color: white;">180 degrees</button>
+</div>
 
-    <script>
-        function sendRequest(is_on) {
-            const url = 'http://192.168.0.50/led'; // Replace with STATIC IP of ESP32
+<script>
+    function sendRequest(degree_of_angle) {
+        const url = 'http://192.168.0.50/servo';
 
-            fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ is_on })
-            })
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ degree_of_angle })
+        })
             .then(response => {
                 if (response.ok) {
                     return response.json();
@@ -86,13 +59,12 @@
             })
             .then(data => {
                 console.log('Success:', data);
-                //alert(LED turned ${action});
             })
             .catch(error => {
                 console.error('Error:', error);
                 alert('Failed to send the request');
             });
-        }
-    </script>
+    }
+</script>
 </body>
 </html>

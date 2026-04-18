@@ -14,8 +14,6 @@ use esp_hal::rng::Rng;
 use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 
-use esp_hal::gpio::{Level, Output, OutputConfig};
-
 use wifi_led as lib;
 
 #[panic_handler]
@@ -25,14 +23,10 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 
 extern crate alloc;
 
-// This creates a default app-descriptor required by the esp-idf bootloader.
-// For more information see: <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description>
 esp_bootloader_esp_idf::esp_app_desc!();
 
 #[esp_rtos::main]
 async fn main(spawner: Spawner) -> ! {
-    // generator version: 1.0.0
-
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
 
@@ -49,9 +43,10 @@ async fn main(spawner: Spawner) -> ! {
     );
     let rng = Rng::new();
 
-    // LED Task
-    let led = Output::new(peripherals.GPIO2, Level::Low, OutputConfig::default());
-    spawner.must_spawn(lib::led::led_task(led));
+    // Servo task (вместо LED)
+    let ledc = esp_hal::ledc::Ledc::new(peripherals.LEDC);
+    let servo_pin = peripherals.GPIO33;
+    spawner.must_spawn(lib::servo::servo_task(ledc, servo_pin));
 
     let stack = lib::wifi::start_wifi(radio_init, peripherals.WIFI, rng, &spawner).await;
 

@@ -3,7 +3,7 @@ use embassy_time::Duration;
 use esp_alloc as _;
 use picoserve::{AppBuilder, AppRouter, Router, response::File, routing};
 
-use core::{include_str, sync::atomic::Ordering};
+use core::include_str;
 use picoserve::response::IntoResponse;
 
 pub struct Application;
@@ -17,7 +17,7 @@ impl AppBuilder for Application {
                 "/",
                 routing::get_service(File::html(include_str!("index.html"))),
             )
-            .route("/led", routing::post(led_handler))
+            .route("/servo", routing::post(servo_handler))
     }
 }
 
@@ -66,17 +66,22 @@ impl Default for WebApp {
 }
 
 #[derive(serde::Deserialize)]
-struct LedRequest {
-    is_on: bool,
+struct ServoRequest {
+    degree_of_angle: u32,
 }
 
 #[derive(serde::Serialize)]
-struct LedResponse {
+struct ServoResponse {
     success: bool,
+    angle: u32,
 }
 
-async fn led_handler(input: picoserve::extract::Json<LedRequest>) -> impl IntoResponse {
-    crate::led::LED_STATE.store(input.0.is_on, Ordering::Relaxed);
+async fn servo_handler(input: picoserve::extract::Json<ServoRequest>) -> impl IntoResponse {
+    let angle = input.0.degree_of_angle.clamp(0, 180);
+    crate::servo::SERVO_ANGLE.store(angle, core::sync::atomic::Ordering::Relaxed);
 
-    picoserve::response::Json(LedResponse { success: true })
+    picoserve::response::Json(ServoResponse {
+        success: true,
+        angle
+    })
 }
